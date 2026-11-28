@@ -39,5 +39,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    implementation("me.tatarka.google.material:material-color-utilities:0.1.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

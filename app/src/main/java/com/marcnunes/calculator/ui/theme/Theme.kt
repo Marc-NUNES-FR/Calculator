@@ -3,23 +3,17 @@ package com.marcnunes.calculator.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.remember
 
 @Composable
 fun CalculatorTheme(
+    hue: Float,
     darkTheme: Boolean,
-    accentColor: Int,
     content: @Composable () -> Unit
 ) {
-    val accent = Color(accentColor)
     MaterialTheme(
-        colorScheme = if (darkTheme)
-            darkColorScheme(primary = accent, secondary = accent)
-        else
-            lightColorScheme(primary = accent, secondary = accent),
+        colorScheme = remember(hue, darkTheme) { PaletteEngine.colorScheme(hue, darkTheme) },
         content = content
     )
 }

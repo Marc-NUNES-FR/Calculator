@@ -11,7 +11,6 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -22,6 +21,8 @@ import com.marcnunes.calculator.ui.calculator.CalculatorScreen
 import com.marcnunes.calculator.ui.converter.ConverterScreen
 import com.marcnunes.calculator.ui.settings.SettingsScreen
 import com.marcnunes.calculator.ui.theme.CalculatorTheme
+import com.marcnunes.calculator.ui.theme.PaletteEngine
+import com.marcnunes.calculator.ui.theme.ThemeMode
 
 private enum class Tab(val labelRes: Int) {
     CALCULATOR(R.string.tab_calculator),
@@ -34,26 +35,41 @@ private enum class Tab(val labelRes: Int) {
 fun CalculatorApp(context: Context) {
     val prefs = remember { context.getSharedPreferences("calculator_prefs", Context.MODE_PRIVATE) }
     val tab = remember { mutableStateOf(Tab.CALCULATOR) }
-    val themeMode = remember { mutableStateOf(prefs.getString("theme_mode", "AUTO") ?: "AUTO") }
-    val systemDark = isSystemInDarkTheme()
-    val darkMode = remember { mutableStateOf(themeMode.value == "DARK" || (themeMode.value != "LIGHT" && systemDark)) }
-    LaunchedEffect(themeMode.value, systemDark) {
-        darkMode.value = when (themeMode.value) {
-            "LIGHT" -> false
-            "DARK" -> true
-            else -> systemDark
-        }
+    val themeMode = remember {
+        mutableStateOf(
+            runCatching { ThemeMode.valueOf(prefs.getString("theme_mode", ThemeMode.AUTO.name) ?: ThemeMode.AUTO.name) }
+                .getOrDefault(ThemeMode.AUTO)
+        )
     }
-    val accent = remember { mutableStateOf(prefs.getInt("accent_color", 0xFF00BCD4.toInt())) }
+    val hue = remember {
+        mutableStateOf(
+            when {
+                prefs.contains("theme_hue") -> prefs.getFloat("theme_hue", PaletteEngine.DEFAULT_HUE)
+                prefs.contains("accent_color") -> PaletteEngine.hueFromSeedColor(prefs.getInt("accent_color", 0xFF00BCD4.toInt()))
+                else -> PaletteEngine.DEFAULT_HUE
+            }
+        )
+    }
     val cornerPct = remember { mutableStateOf(prefs.getInt("corner_pct", 50)) }
+    val systemDark = isSystemInDarkTheme()
+    val darkTheme = when (themeMode.value) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+        ThemeMode.AUTO -> systemDark
+    }
 
-    fun applyTheme(mode: String) {
+    fun applyThemeMode(mode: ThemeMode) {
         themeMode.value = mode
-        prefs.edit().putString("theme_mode", mode).apply()
+        prefs.edit().putString("theme_mode", mode.name).apply()
+    }
+
+    fun applyHue(value: Float) {
+        hue.value = value
+        prefs.edit().putFloat("theme_hue", value).apply()
     }
 
 
-    CalculatorTheme(darkTheme = darkMode.value, accentColor = accent.value) {
+    CalculatorTheme(hue = hue.value, darkTheme = darkTheme) {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Spacer(Modifier.height(16.dp))
@@ -72,20 +88,16 @@ fun CalculatorApp(context: Context) {
                     Tab.SETTINGS -> SettingsScreen(
                         context = context,
                         themeMode = themeMode,
-                        darkMode = darkMode,
-                        accent = accent,
+                        hue = hue,
                         cornerPct = cornerPct,
                         onReset = {
-                            applyTheme("AUTO")
-                            accent.value = 0xFF00BCD4.toInt()
+                            applyThemeMode(ThemeMode.AUTO)
+                            applyHue(PaletteEngine.DEFAULT_HUE)
                             cornerPct.value = 50
-                            prefs.edit()
-                                .putInt("accent_color", 0xFF00BCD4.toInt())
-                                .putInt("corner_pct", 50)
-                                .apply()
+                            prefs.edit().putInt("corner_pct", 50).apply()
                         },
-                        onThemeModeChange = { applyTheme(it) },
-                        onAccentChange = { c -> accent.value = c; prefs.edit().putInt("accent_color", c).apply() },
+                        onThemeModeChange = { applyThemeMode(it) },
+                        onHueChange = { applyHue(it) },
                         onCornerChange = { p -> cornerPct.value = p; prefs.edit().putInt("corner_pct", p).apply() }
                     )
                 }
