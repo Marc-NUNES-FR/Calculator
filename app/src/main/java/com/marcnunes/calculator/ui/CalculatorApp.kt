@@ -13,6 +13,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -53,6 +54,7 @@ fun CalculatorApp(context: Context) {
         )
     }
     val cornerPct = remember { mutableStateOf(prefs.getInt("corner_pct", 50)) }
+    LaunchedEffect(Unit) { LauncherIconManager.sync(context, prefs) }
     val systemDark = isSystemInDarkTheme()
     val darkTheme = when (themeMode.value) {
         ThemeMode.LIGHT -> false
@@ -68,6 +70,7 @@ fun CalculatorApp(context: Context) {
     fun applyHue(value: Float) {
         hue.value = value
         prefs.edit().putFloat("theme_hue", value).apply()
+        LauncherIconManager.applyHue(context, prefs, value)
     }
 
 
@@ -95,6 +98,7 @@ fun CalculatorApp(context: Context) {
                         onReset = {
                             applyThemeMode(ThemeMode.AUTO)
                             applyHue(PaletteEngine.DEFAULT_HUE)
+                            LauncherIconManager.reset(context, prefs)
                             cornerPct.value = 50
                             prefs.edit().putInt("corner_pct", 50).apply()
                         },
