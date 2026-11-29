@@ -35,7 +35,7 @@
     <string name="imc_underweight">Subponderal</string>
     <string name="imc_normal">Greutate normală</string>
     <string name="imc_overweight">Supraponderal</string>
-    <string name="imc_obese1">Obezitate grad I</string>
+    <string name="imc_obese1">Obezitate moderată</string>
     <string name="imc_obese2">Obezitate severă</string>
     <string name="imc_obese3">Obezitate morbidă</string>
     <string name="imc_result">IMC-ul tău: %1$s (%2$s)</string>

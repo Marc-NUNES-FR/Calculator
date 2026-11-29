@@ -35,9 +35,9 @@
     <string name="imc_underweight">Sottopeso</string>
     <string name="imc_normal">Peso normale</string>
     <string name="imc_overweight">Sovrappeso</string>
-    <string name="imc_obese1">Obesità di primo grado</string>
-    <string name="imc_obese2">Obesità di secondo grado</string>
-    <string name="imc_obese3">Obesità di terzo grado</string>
+    <string name="imc_obese1">Obesità moderata</string>
+    <string name="imc_obese2">Obesità severa</string>
+    <string name="imc_obese3">Obesità morbosa</string>
     <string name="imc_result">Il tuo IMC: %1$s (%2$s)</string>
     <string name="date_start">Data di inizio</string>
     <string name="date_end">Data di fine</string>
