@@ -35,7 +35,7 @@
     <string name="imc_underweight">체중에 의한 불충분</string>
     <string name="imc_normal">정상 체중</string>
     <string name="imc_overweight">과체중</string>
-    <string name="imc_obese1">보통의 비만</string>
+    <string name="imc_obese1">중등도 비만</string>
     <string name="imc_obese2">중증 비만</string>
     <string name="imc_obese3">병적 비만</string>
     <string name="imc_result">나의 BMI: %1$s (%2$s)</string>
