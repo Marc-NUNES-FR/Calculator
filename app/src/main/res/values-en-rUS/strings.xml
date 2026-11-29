@@ -82,6 +82,12 @@
     <string name="theme_color">Color of the theme</string>
     <string name="theme_color_hint">The complete palette is generated from this shade (Material You)</string>
     <string name="apply_changes">Apply</string>
+    <string name="app_language">Langue de l\'appli</string>
+    <string name="system_default">Paramètre système par défaut</string>
+    <string name="select_items">Sélectionner</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="deselect_all">Tout désélectionner</string>
+    <string name="delete_selected">Supprimer</string>
     <string name="key_rounding">Rounded of keys</string>
     <string name="reset_all">Reset everything</string>
     <string name="tooltip_sin">Sinus (radians)</string>
@@ -93,7 +99,7 @@
     <string name="tooltip_sqrt">Square root</string>
     <string name="tooltip_power">Power</string>
     <string name="tooltip_exp">Exponential</string>
-    <string name="tooltip_factorial">Factorielle</string>
+    <string name="tooltip_factorial">Factorial</string>
     <string name="tooltip_open_paren">Ouvrir parenthèse</string>
     <string name="tooltip_close_paren">Fermer parenthèse</string>
     <string name="tooltip_clear_all">Tout effacer</string>
