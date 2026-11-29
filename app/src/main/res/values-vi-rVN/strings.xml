@@ -35,9 +35,9 @@
     <string name="imc_underweight">Thiếu cân</string>
     <string name="imc_normal">Bình thường</string>
     <string name="imc_overweight">Thừa cân</string>
-    <string name="imc_obese1">Béo phì độ I</string>
-    <string name="imc_obese2">Béo phì độ II</string>
-    <string name="imc_obese3">Béo phì độ III</string>
+    <string name="imc_obese1">Béo phì vừa phải</string>
+    <string name="imc_obese2">Béo phì nặng</string>
+    <string name="imc_obese3">Béo phì bệnh lý</string>
     <string name="imc_result">BMI của bạn: %1$s (%2$s)</string>
     <string name="date_start">Ngày bắt đầu</string>
     <string name="date_end">Ngày kết thúc</string>

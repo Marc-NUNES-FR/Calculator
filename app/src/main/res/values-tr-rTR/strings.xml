@@ -35,9 +35,9 @@
     <string name="imc_underweight">Zayıf</string>
     <string name="imc_normal">Normal kilolu</string>
     <string name="imc_overweight">Fazla kilolu</string>
-    <string name="imc_obese1">1. derece obezite</string>
-    <string name="imc_obese2">2. derece obezite</string>
-    <string name="imc_obese3">3. derece obezite</string>
+    <string name="imc_obese1">Orta düzey obezite</string>
+    <string name="imc_obese2">Ağır obezite</string>
+    <string name="imc_obese3">Morbid obezite</string>
     <string name="imc_result">VKİ\'niz: %1$s (%2$s)</string>
     <string name="date_start">Başlangıç tarihi</string>
     <string name="date_end">Bitiş tarihi</string>

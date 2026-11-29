@@ -35,9 +35,9 @@
     <string name="imc_underweight">Undervikt</string>
     <string name="imc_normal">Normalvikt</string>
     <string name="imc_overweight">Övervikt</string>
-    <string name="imc_obese1">Fetma grad 1</string>
-    <string name="imc_obese2">Fetma grad 2</string>
-    <string name="imc_obese3">Fetma grad 3</string>
+    <string name="imc_obese1">Måttlig fetma</string>
+    <string name="imc_obese2">Svår fetma</string>
+    <string name="imc_obese3">Morbid fetma</string>
     <string name="imc_result">Ditt BMI: %1$s (%2$s)</string>
     <string name="date_start">Startdatum</string>
     <string name="date_end">Slutdatum</string>

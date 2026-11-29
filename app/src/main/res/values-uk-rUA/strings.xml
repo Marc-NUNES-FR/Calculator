@@ -35,9 +35,9 @@
     <string name="imc_underweight">Недостатня вага</string>
     <string name="imc_normal">Нормальна вага</string>
     <string name="imc_overweight">Надмірна вага</string>
-    <string name="imc_obese1">Ожиріння I ступеня</string>
-    <string name="imc_obese2">Ожиріння II ступеня</string>
-    <string name="imc_obese3">Ожиріння III ступеня</string>
+    <string name="imc_obese1">Помірне ожиріння</string>
+    <string name="imc_obese2">Важке ожиріння</string>
+    <string name="imc_obese3">Морбідне ожиріння</string>
     <string name="imc_result">Ваш ІМТ: %1$s (%2$s)</string>
     <string name="date_start">Початкова дата</string>
     <string name="date_end">Кінцева дата</string>

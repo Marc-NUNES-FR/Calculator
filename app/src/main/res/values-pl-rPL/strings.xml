@@ -35,9 +35,9 @@
     <string name="imc_underweight">Niedowaga</string>
     <string name="imc_normal">Prawidłowa masa ciała</string>
     <string name="imc_overweight">Nadwaga</string>
-    <string name="imc_obese1">Otyłość I stopnia</string>
-    <string name="imc_obese2">Otyłość II stopnia</string>
-    <string name="imc_obese3">Otyłość III stopnia</string>
+    <string name="imc_obese1">Otyłość umiarkowana</string>
+    <string name="imc_obese2">Otyłość ciężka</string>
+    <string name="imc_obese3">Otyłość olbrzymia</string>
     <string name="imc_result">Twoje BMI: %1$s (%2$s)</string>
     <string name="date_start">Data początkowa</string>
     <string name="date_end">Data końcowa</string>
