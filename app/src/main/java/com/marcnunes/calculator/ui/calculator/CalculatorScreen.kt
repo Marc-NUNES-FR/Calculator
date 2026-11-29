@@ -4,8 +4,10 @@ package com.marcnunes.calculator.ui.calculator
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,13 +37,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
 import com.marcnunes.calculator.R
 import com.marcnunes.calculator.ui.theme.keyShape
 import androidx.compose.ui.semantics.contentDescription
@@ -222,7 +228,7 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
                         val keyModifier = Modifier.weight(1f).let { m ->
                             keyDescriptions[k]?.let { d -> m.semantics { contentDescription = d } } ?: m
                         }
-                        Key(k, keyShape(cornerPct), keyModifier, role = KeyRole.OPERATOR) { expression += k }
+                        Key(k, keyShape(cornerPct), keyModifier, role = KeyRole.OPERATOR, tooltip = keyDescriptions[k]) { expression += k }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -254,7 +260,7 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
                     if (isIcon) {
                         IconKey(R.drawable.ic_backspace, keyShape(cornerPct), keyModifier, role = keyRole(k), onClick = onClick)
                     } else {
-                        Key(k, keyShape(cornerPct), keyModifier, role = keyRole(k), onClick = onClick)
+                        Key(k, keyShape(cornerPct), keyModifier, role = keyRole(k), tooltip = keyDescriptions[k], onClick = onClick)
                     }
                 }
             }
@@ -306,15 +312,33 @@ private fun IconKey(iconRes: Int, shape: RoundedCornerShape, modifier: Modifier 
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Key(label: String, shape: RoundedCornerShape, modifier: Modifier = Modifier, role: KeyRole = KeyRole.STANDARD, onClick: () -> Unit) {
+private fun Key(label: String, shape: RoundedCornerShape, modifier: Modifier = Modifier, role: KeyRole = KeyRole.STANDARD, tooltip: String? = null, onClick: () -> Unit) {
+    var showTooltip by remember { mutableStateOf(false) }
+    val tooltipOffset = with(LocalDensity.current) { IntOffset(0, -72.dp.roundToPx()) }
     Box(
         modifier
             .height(64.dp)
             .background(keyContainerColor(role), shape)
-            .clickable { onClick() },
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = tooltip?.let { { showTooltip = true } }
+            ),
         contentAlignment = Alignment.Center
     ) {
         Text(label, fontSize = 20.sp, color = keyContentColor(role))
+        if (showTooltip && tooltip != null) {
+            Popup(alignment = Alignment.TopCenter, offset = tooltipOffset) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface
+                ) {
+                    Text(tooltip, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                }
+            }
+            LaunchedEffect(Unit) { kotlinx.coroutines.delay(1800); showTooltip = false }
+        }
     }
 }
