@@ -43,10 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marcnunes.calculator.R
 import com.marcnunes.calculator.ui.theme.keyShape
-import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import kotlin.math.*
 
 data class HistoryEntry(val expression: String, val result: String)
@@ -135,6 +133,30 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
     val history = remember { mutableStateListOf<HistoryEntry>() }
     var toast by remember { mutableStateOf(false) }
     val copiedMsg = stringResource(R.string.copied_clipboard)
+    val keyDescriptions = mapOf(
+        "sin(" to stringResource(R.string.tooltip_sin),
+        "cos(" to stringResource(R.string.tooltip_cos),
+        "tan(" to stringResource(R.string.tooltip_tan),
+        "π" to stringResource(R.string.tooltip_pi),
+        "ln(" to stringResource(R.string.tooltip_ln),
+        "log(" to stringResource(R.string.tooltip_log),
+        "√" to stringResource(R.string.tooltip_sqrt),
+        "^" to stringResource(R.string.tooltip_power),
+        "EXP" to stringResource(R.string.tooltip_exp),
+        "x!" to stringResource(R.string.tooltip_factorial),
+        "(" to stringResource(R.string.tooltip_open_paren),
+        ")" to stringResource(R.string.tooltip_close_paren),
+        "AC" to stringResource(R.string.tooltip_clear_all),
+        "X" to stringResource(R.string.tooltip_delete),
+        "%" to stringResource(R.string.tooltip_percent),
+        "÷" to stringResource(R.string.tooltip_divide),
+        "×" to stringResource(R.string.tooltip_multiply),
+        "−" to stringResource(R.string.tooltip_subtract),
+        "+" to stringResource(R.string.tooltip_add),
+        "±" to stringResource(R.string.tooltip_negate),
+        "," to stringResource(R.string.tooltip_decimal),
+        "=" to stringResource(R.string.tooltip_equals)
+    )
 
     fun equals() {
         if (expression.isBlank()) return
@@ -197,33 +219,10 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
             sci.chunked(6).forEach { rowKeys ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     rowKeys.forEach { k ->
-                        val sciDescription = when (k) {
-                            "sin(" -> stringResource(R.string.tooltip_sin)
-                            "cos(" -> stringResource(R.string.tooltip_cos)
-                            "tan(" -> stringResource(R.string.tooltip_tan)
-                            "π" -> stringResource(R.string.tooltip_pi)
-                            "ln(" -> stringResource(R.string.tooltip_ln)
-                            "log(" -> stringResource(R.string.tooltip_log)
-                            "√" -> stringResource(R.string.tooltip_sqrt)
-                            "^" -> stringResource(R.string.tooltip_power)
-                            "EXP" -> stringResource(R.string.tooltip_exp)
-                            "x!" -> stringResource(R.string.tooltip_factorial)
-                            "(" -> stringResource(R.string.tooltip_open_paren)
-                            ")" -> stringResource(R.string.tooltip_close_paren)
-                            else -> null
+                        val keyModifier = Modifier.weight(1f).let { m ->
+                            keyDescriptions[k]?.let { d -> m.semantics { contentDescription = d } } ?: m
                         }
-                        if (sciDescription != null) {
-                            TooltipBox(
-                                positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-                                tooltip = { PlainTooltip { Text(sciDescription) } },
-                                state = rememberTooltipState(),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Key(k, keyShape(cornerPct), Modifier.fillMaxWidth(), role = KeyRole.OPERATOR) { expression += k }
-                            }
-                        } else {
-                            Key(k, keyShape(cornerPct), Modifier.weight(1f), role = KeyRole.OPERATOR) { expression += k }
-                        }
+                        Key(k, keyShape(cornerPct), keyModifier, role = KeyRole.OPERATOR) { expression += k }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -248,39 +247,14 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
                         "=" -> { { equals() } }
                         else -> { { expression += if (k == ",") "." else k } }
                     }
-                    val description = when (k) {
-                        "AC" -> stringResource(R.string.tooltip_clear_all)
-                        "X" -> stringResource(R.string.tooltip_delete)
-                        "%" -> stringResource(R.string.tooltip_percent)
-                        "÷" -> stringResource(R.string.tooltip_divide)
-                        "×" -> stringResource(R.string.tooltip_multiply)
-                        "−" -> stringResource(R.string.tooltip_subtract)
-                        "+" -> stringResource(R.string.tooltip_add)
-                        "±" -> stringResource(R.string.tooltip_negate)
-                        "," -> stringResource(R.string.tooltip_decimal)
-                        "=" -> stringResource(R.string.tooltip_equals)
-                        else -> null
+                    val keyModifier = Modifier.weight(1f).let { m ->
+                        keyDescriptions[k]?.let { d -> m.semantics { contentDescription = d } } ?: m
                     }
                     val isIcon = (k == "X")
-                    if (description != null) {
-                        TooltipBox(
-                            positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-                            tooltip = { PlainTooltip { Text(description) } },
-                            state = rememberTooltipState(),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            if (isIcon) {
-                                IconKey(R.drawable.ic_backspace, keyShape(cornerPct), Modifier.fillMaxWidth(), role = keyRole(k), onClick = onClick)
-                            } else {
-                                Key(k, keyShape(cornerPct), Modifier.fillMaxWidth(), role = keyRole(k), onClick = onClick)
-                            }
-                        }
+                    if (isIcon) {
+                        IconKey(R.drawable.ic_backspace, keyShape(cornerPct), keyModifier, role = keyRole(k), onClick = onClick)
                     } else {
-                        if (isIcon) {
-                            IconKey(R.drawable.ic_backspace, keyShape(cornerPct), Modifier.weight(1f), role = keyRole(k), onClick = onClick)
-                        } else {
-                            Key(k, keyShape(cornerPct), Modifier.weight(1f), role = keyRole(k), onClick = onClick)
-                        }
+                        Key(k, keyShape(cornerPct), keyModifier, role = keyRole(k), onClick = onClick)
                     }
                 }
             }
