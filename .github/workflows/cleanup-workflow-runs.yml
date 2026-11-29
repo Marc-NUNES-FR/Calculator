@@ -3,10 +3,10 @@ name: Clean workflow runs
 on:
   workflow_dispatch:
     inputs:
-      keep_days:
-        description: "Jours d'historique à conserver (les runs plus anciens sont supprimés, 0 = tout)"
+      keep_count:
+        description: "Nombre de runs à conserver par workflow (ex : 2)"
         required: false
-        default: "7"
+        default: "2"
       dry_run:
         description: "Mode essai : liste sans supprimer"
         type: boolean
@@ -27,30 +27,35 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          keep_days="${{ inputs.keep_days }}"
+          keep="${{ inputs.keep_count }}"
           dry_run="${{ inputs.dry_run }}"
-          cutoff=$(date -u -d "$keep_days days ago" +%Y-%m-%dT%H:%M:%SZ)
-          echo "Runs terminés créés avant $cutoff"
+          echo "On garde les $keep dernier(s) run(s) de chaque workflow."
 
-          ids=$(gh run list --repo "$GITHUB_REPOSITORY" --limit 1000 --status completed \
-            --json databaseId,createdAt \
-            --jq ".[] | select(.createdAt < \"$cutoff\") | .databaseId")
-          [ -z "$ids" ] && { echo "Rien à supprimer."; exit 0; }
+          list_args=(run list --repo "$GITHUB_REPOSITORY" --limit 1000 --status completed
+            --json databaseId,workflowName,createdAt --arg keep "$keep")
+
+          gh "${list_args[@]}" \
+            --jq 'group_by(.workflowName)[] | "\(.[0].workflowName) : \(length) run(s), \((.[($keep | tonumber):] | length)) a supprimer"' | sort
+
+          ids=$(gh "${list_args[@]}" \
+            --jq 'group_by(.workflowName)[] | .[($keep | tonumber):][].databaseId')
+          [ -z "$ids" ] && { echo "Rien a supprimer."; exit 0; }
 
           total=$(printf '%s\n' "$ids" | wc -l)
-          echo "$total run(s) à supprimer"
+          echo "$total run(s) a supprimer"
+
           deleted=0
           failed=0
           for id in $ids; do
             if [ "$dry_run" = "true" ]; then
-              echo "[dry-run] run $id conservé"
+              echo "[dry-run] run $id garde"
               continue
             fi
             if gh run delete "$id" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               deleted=$((deleted + 1))
             else
-              echo "Échec pour le run $id"
+              echo "Echec pour le run $id"
               failed=$((failed + 1))
             fi
           done
-          echo "Supprimés : $deleted — Échecs : $failed"
+          echo "Supprimes : $deleted — Echecs : $failed"
