@@ -34,22 +34,32 @@ jobs:
             [ "$code" = "204" ] || head -c 500 /tmp/bulk-out.txt
           done
 
-          while :; do
-            code=$(curl -sS -o /tmp/approvals.json -w '%{http_code}' -H "$auth" "$api/approvals?limit=500")
-            if [ "$code" != "200" ]; then
-              echo "GET /approvals failed: HTTP $code"
-              head -c 500 /tmp/approvals.json
-              exit 1
-            fi
-            ids=$(jq -r '.data[]?.data.id // empty' /tmp/approvals.json)
-            [ -z "$ids" ] && break
-            count=$(echo "$ids" | wc -l)
-            for id in $ids; do
-              curl -sS -o /dev/null -X DELETE -H "$auth" "$api/approvals/$id"
-              sleep 0.1
+          langs=$(curl -sS -H "$auth" "$api/languages?limit=200" | jq -r '.data[].data | (.languageId // .id)')
+          failed=0
+          for lang in $langs; do
+            while :; do
+              code=$(curl -sS -o /tmp/approvals.json -w '%{http_code}' -H "$auth" "$api/approvals?languageId=$lang&limit=500")
+              if [ "$code" = "429" ]; then sleep 5; continue; fi
+              if [ "$code" != "200" ]; then
+                echo "GET approvals ($lang): HTTP $code"
+                head -c 300 /tmp/approvals.json
+                failed=$((failed + 1))
+                break
+              fi
+              ids=$(jq -r '.data[]?.data.id // empty' /tmp/approvals.json)
+              [ -z "$ids" ] && break
+              count=$(echo "$ids" | wc -l)
+              for id in $ids; do
+                curl -sS -o /dev/null -X DELETE -H "$auth" "$api/approvals/$id"
+                sleep 0.05
+              done
+              echo "Lang $lang: removed $count approvals"
             done
-            echo "Removed $count approvals"
           done
+          if [ "$failed" -ne 0 ]; then
+            echo "$failed language(s) failed"
+            exit 1
+          fi
           echo "All approvals removed"
 
       - name: Status after unapprove
