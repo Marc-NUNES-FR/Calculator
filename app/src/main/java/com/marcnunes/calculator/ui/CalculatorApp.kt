@@ -2,12 +2,12 @@ package com.marcnunes.calculator.ui
 
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -17,8 +17,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.marcnunes.calculator.R
 import com.marcnunes.calculator.ui.calculator.CalculatorScreen
 import com.marcnunes.calculator.ui.converter.ConverterScreen
@@ -77,35 +77,47 @@ fun CalculatorApp(context: Context) {
     CalculatorTheme(hue = hue.value, darkTheme = darkTheme) {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                Spacer(Modifier.height(8.dp))
+                Box(Modifier.weight(1f)) {
+                    when (tab.value) {
+                        Tab.CALCULATOR -> CalculatorScreen(context = context, cornerPct = cornerPct.value)
+                        Tab.CONVERTER -> ConverterScreen(context = context)
+                        Tab.SETTINGS -> SettingsScreen(
+                            context = context,
+                            themeMode = themeMode,
+                            hue = hue,
+                            cornerPct = cornerPct,
+                            onReset = {
+                                applyThemeMode(ThemeMode.AUTO)
+                                applyHue(PaletteEngine.DEFAULT_HUE)
+                                LauncherIconManager.reset(context, prefs)
+                                cornerPct.value = 50
+                                prefs.edit().putInt("corner_pct", 50).apply()
+                            },
+                            onThemeModeChange = { applyThemeMode(it) },
+                            onHueChange = { applyHue(it) },
+                            onCornerChange = { p -> cornerPct.value = p; prefs.edit().putInt("corner_pct", p).apply() }
+                        )
+                    }
+                }
                 TabRow(selectedTabIndex = tab.value.ordinal) {
                     Tab.entries.forEach { t ->
                         Tab(
                             selected = tab.value == t,
                             onClick = { tab.value = t },
-                            text = { Text(stringResource(t.labelRes)) }
+                            icon = {
+                                Icon(
+                                    painterResource(
+                                        when (t) {
+                                            Tab.CALCULATOR -> R.drawable.ic_tab_calculator
+                                            Tab.CONVERTER -> R.drawable.ic_tab_converter
+                                            Tab.SETTINGS -> R.drawable.ic_tab_settings
+                                        }
+                                    ),
+                                    contentDescription = stringResource(t.labelRes)
+                                )
+                            }
                         )
                     }
-                }
-                when (tab.value) {
-                    Tab.CALCULATOR -> CalculatorScreen(context = context, cornerPct = cornerPct.value)
-                    Tab.CONVERTER -> ConverterScreen(context = context)
-                    Tab.SETTINGS -> SettingsScreen(
-                        context = context,
-                        themeMode = themeMode,
-                        hue = hue,
-                        cornerPct = cornerPct,
-                        onReset = {
-                            applyThemeMode(ThemeMode.AUTO)
-                            applyHue(PaletteEngine.DEFAULT_HUE)
-                            LauncherIconManager.reset(context, prefs)
-                            cornerPct.value = 50
-                            prefs.edit().putInt("corner_pct", 50).apply()
-                        },
-                        onThemeModeChange = { applyThemeMode(it) },
-                        onHueChange = { applyHue(it) },
-                        onCornerChange = { p -> cornerPct.value = p; prefs.edit().putInt("corner_pct", p).apply() }
-                    )
                 }
             }
         }

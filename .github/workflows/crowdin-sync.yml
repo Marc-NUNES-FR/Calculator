@@ -1,0 +1,90 @@
+name: Crowdin Sync
+
+on:
+  workflow_dispatch:
+
+    inputs:
+      upload_sources:
+        description: 'Uploader aussi la source (values/strings.xml) vers Crowdin'
+        type: boolean
+        default: false
+      upload_translations:
+        description: 'Uploader les traductions du repo vers Crowdin'
+        type: boolean
+        default: true
+      reset_crowdin_file:
+        description: 'DANGER : supprimer strings.xml dans Crowdin (purge toutes les traductions) avant réimport'
+        type: boolean
+        default: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install Crowdin CLI
+        run: |
+          curl -sSL https://github.com/crowdin/crowdin-cli/releases/latest/download/crowdin-linux-x64 -o /opt/crowdin
+          chmod +x /opt/crowdin
+          echo /opt >> "$GITHUB_PATH"
+
+      - name: Status before sync
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: crowdin status --branch main --no-progress
+
+      - name: List Crowdin files
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: |
+          project_id=$(grep -oP '^project_id:\s*\K\d+' crowdin.yml)
+          curl -sS -H "Authorization: Bearer $CROWDIN_PERSONAL_TOKEN" \
+            "https://api.crowdin.com/api/v2/projects/$project_id/files?limit=200" \
+            | jq -r '.data[] | "\(.data.id)\t\(.data.directoryId // "-")\t\(.data.path)"'
+
+      - name: Reset Crowdin files
+        if: ${{ inputs.reset_crowdin_file }}
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: |
+          project_id=$(grep -oP '^project_id:\s*\K\d+' crowdin.yml)
+          file_ids=$(curl -sS -H "Authorization: Bearer $CROWDIN_PERSONAL_TOKEN" \
+            "https://api.crowdin.com/api/v2/projects/$project_id/files?limit=200" \
+            | jq -r '.data[] | select(.data.path | endswith("app/src/main/res/values/strings.xml")) | .data.id')
+          for id in $file_ids; do
+            code=$(curl -sS -o /tmp/delete-out.txt -w "%{http_code}" -X DELETE \
+              -H "Authorization: Bearer $CROWDIN_PERSONAL_TOKEN" \
+              "https://api.crowdin.com/api/v2/projects/$project_id/files/$id")
+            echo "Deleted file $id (HTTP $code)"
+          done
+          branch_id=$(curl -sS -H "Authorization: Bearer $CROWDIN_PERSONAL_TOKEN" \
+            "https://api.crowdin.com/api/v2/projects/$project_id/branches?limit=200" \
+            | jq -r '.data[] | select(.data.name=="l10n_main") | .data.id' | head -1)
+          if [ -n "$branch_id" ]; then
+            code=$(curl -sS -o /tmp/branch-out.txt -w "%{http_code}" -X DELETE \
+              -H "Authorization: Bearer $CROWDIN_PERSONAL_TOKEN" \
+              "https://api.crowdin.com/api/v2/projects/$project_id/branches/$branch_id")
+            echo "Deleted Crowdin branch l10n_main (HTTP $code)"
+          fi
+
+      - name: Upload sources
+        if: ${{ inputs.upload_sources }}
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: crowdin upload sources --branch main --no-progress
+
+      - name: Upload translations
+        if: ${{ inputs.upload_translations }}
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: crowdin upload translations --branch main --no-progress
+
+      - name: Status after sync
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: crowdin status --branch main --no-progress
