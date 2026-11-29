@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">計算機與單位轉換器</string>
+    <string name="app_name">計算機 &amp; 單位轉換器</string>
     <string name="tab_calculator">計算機</string>
     <string name="tab_converter">單位轉換</string>
     <string name="tab_settings">設定</string>
