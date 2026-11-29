@@ -82,6 +82,12 @@
     <string name="theme_color">Theme color</string>
     <string name="theme_color_hint">The full palette is generated from this hue (Material You)</string>
     <string name="apply_changes">Apply</string>
+    <string name="app_language">App language</string>
+    <string name="system_default">System default</string>
+    <string name="select_items">Select</string>
+    <string name="select_all">Select all</string>
+    <string name="deselect_all">Deselect all</string>
+    <string name="delete_selected">Delete</string>
     <string name="key_rounding">Key rounding</string>
     <string name="reset_all">Reset all</string>
     <string name="tooltip_sin">Sine (radians)</string>
@@ -99,10 +105,10 @@
     <string name="tooltip_clear_all">Clear all</string>
     <string name="tooltip_delete">Delete</string>
     <string name="tooltip_percent">Percent</string>
-    <string name="tooltip_divide">Division</string>
-    <string name="tooltip_multiply">Multiplication</string>
-    <string name="tooltip_subtract">Subtraction</string>
-    <string name="tooltip_add">Addition</string>
+    <string name="tooltip_divide">Divide</string>
+    <string name="tooltip_multiply">Multiply</string>
+    <string name="tooltip_subtract">Subtract</string>
+    <string name="tooltip_add">Add</string>
     <string name="tooltip_negate">Negate</string>
     <string name="tooltip_decimal">Decimal point</string>
     <string name="tooltip_equals">Equals</string>
