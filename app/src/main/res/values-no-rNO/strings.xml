@@ -38,7 +38,7 @@
     <string name="imc_obese1">Moderat fedme</string>
     <string name="imc_obese2">Alvorlig fedme</string>
     <string name="imc_obese3">Morbid fedme</string>
-    <string name="imc_result">BMI-en din: %1$s (%2$s)</string>
+    <string name="imc_result">Din BMI: %1$s (%2$s)</string>
     <string name="date_start">Startdato</string>
     <string name="date_end">Sluttdato</string>
     <string name="pick_dates">Velg datoer</string>
