@@ -24,6 +24,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,6 +59,10 @@ fun SettingsScreen(
     onHueChange: (Float) -> Unit,
     onCornerChange: (Int) -> Unit
 ) {
+    var draftMode by remember { mutableStateOf(themeMode.value) }
+    var draftHue by remember { mutableStateOf(hue.value) }
+    val dirty = draftMode != themeMode.value || hueDistance(draftHue, hue.value) > 0.01f
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Text(stringResource(R.string.tab_settings), fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
@@ -64,8 +72,8 @@ fun SettingsScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ThemeMode.entries.forEach { mode ->
                 FilterChip(
-                    selected = themeMode.value == mode,
-                    onClick = { onThemeModeChange(mode) },
+                    selected = draftMode == mode,
+                    onClick = { draftMode = mode },
                     label = { Text(stringResource(when (mode) { ThemeMode.LIGHT -> R.string.theme_light; ThemeMode.DARK -> R.string.theme_dark; ThemeMode.AUTO -> R.string.theme_auto })) }
                 )
             }
@@ -77,13 +85,13 @@ fun SettingsScreen(
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             PRESET_HUES.forEach { presetHue ->
-                val selected = hueDistance(hue.value, presetHue) <= 10f
+                val selected = hueDistance(draftHue, presetHue) <= 10f
                 val seed = Color(PaletteEngine.seedColorFromHue(presetHue))
                 Box(
                     Modifier
                         .size(32.dp)
                         .background(seed, CircleShape)
-                        .clickable { onHueChange(presetHue) },
+                        .clickable { draftHue = presetHue },
                     contentAlignment = Alignment.Center
                 ) {
                     if (selected) Text("✓", color = if (seed.luminance() > 0.5f) Color.Black else Color.White)
@@ -92,13 +100,25 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(12.dp))
         HueSlider(
-            hue = hue.value,
-            onHueChange = onHueChange
+            hue = draftHue,
+            onHueChange = { draftHue = it }
         )
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(36.dp).background(Color(PaletteEngine.seedColorFromHue(hue.value)), CircleShape))
+            Box(Modifier.size(36.dp).background(Color(PaletteEngine.seedColorFromHue(draftHue)), CircleShape))
             Text(stringResource(R.string.theme_color_hint), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = {
+                onThemeModeChange(draftMode)
+                onHueChange(draftHue)
+            },
+            enabled = dirty,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.apply_changes))
         }
 
         Spacer(Modifier.height(20.dp))
