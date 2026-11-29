@@ -17,13 +17,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +53,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
+import com.marcnunes.calculator.AppLanguage
 import com.marcnunes.calculator.R
 import com.marcnunes.calculator.ui.theme.keyShape
 import androidx.compose.ui.semantics.contentDescription
@@ -136,6 +143,10 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
     var result by remember { mutableStateOf("0") }
     var scientific by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    var selecting by remember { mutableStateOf(false) }
+    var copiedIdx by remember { mutableStateOf(-1) }
+    var showLanguage by remember { mutableStateOf(false) }
+    val selected = remember { mutableStateListOf<Int>() }
     val history = remember { mutableStateListOf<HistoryEntry>() }
     var toast by remember { mutableStateOf(false) }
     val copiedMsg = stringResource(R.string.copied_clipboard)
@@ -175,19 +186,85 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
     if (showHistory) {
         ModalBottomSheet(onDismissRequest = { showHistory = false }) {
             Column(Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.history_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.history_title), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    if (selecting) {
+                        TextButton(onClick = {
+                            if (history.isNotEmpty() && selected.size == history.size) selected.clear() else { selected.clear(); selected.addAll(history.indices) }
+                        }) {
+                            Text(stringResource(if (history.isNotEmpty() && selected.size == history.size) R.string.deselect_all else R.string.select_all))
+                        }
+                        TextButton(
+                            onClick = {
+                                selected.sortedDescending().forEach { history.removeAt(it) }
+                                selected.clear()
+                                selecting = false
+                            },
+                            enabled = selected.isNotEmpty()
+                        ) { Text(stringResource(R.string.delete_selected), color = MaterialTheme.colorScheme.error) }
+                        TextButton(onClick = { selecting = false; selected.clear() }) { Text(stringResource(R.string.cancel)) }
+                    } else {
+                        TextButton(onClick = { selecting = true; selected.clear() }) { Text(stringResource(R.string.select_items)) }
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 if (history.isEmpty()) Text(stringResource(R.string.no_calculations))
                 LazyColumn {
-                    items(history) { h ->
-                        Row(Modifier.fillMaxWidth().padding(6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(h.expression + " =")
-                            Text(h.result, fontWeight = FontWeight.Bold)
+                    itemsIndexed(history) { i, h ->
+                        if (selecting) {
+                            Row(
+                                Modifier.fillMaxWidth().clickable { if (i in selected) selected.remove(i) else selected.add(i) }.padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(checked = i in selected, onCheckedChange = { if (it) selected.add(i) else selected.remove(i) })
+                                Text(h.expression + " =")
+                                Spacer(Modifier.weight(1f))
+                                Text(h.result, fontWeight = FontWeight.Bold)
+                            }
+                        } else {
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    cm.setPrimaryClip(ClipData.newPlainText("result", h.result))
+                                    copiedIdx = i
+                                }.padding(6.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(h.expression + " =")
+                                Text(h.result, fontWeight = FontWeight.Bold)
+                            }
+                            if (copiedIdx == i) {
+                                Text(stringResource(R.string.copied), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                                LaunchedEffect(copiedIdx) { kotlinx.coroutines.delay(1500); copiedIdx = -1 }
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    if (showLanguage) {
+        val currentLang = AppLanguage.current(context)
+        AlertDialog(
+            onDismissRequest = { showLanguage = false },
+            title = { Text(stringResource(R.string.app_language)) },
+            confirmButton = {
+                TextButton(onClick = { showLanguage = false }) { Text(stringResource(R.string.ok)) }
+            },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    LanguageOption(
+                        selected = currentLang == null,
+                        label = stringResource(R.string.system_default)
+                    ) { AppLanguage.apply(context, null) }
+                    AppLanguage.LANGUAGES.forEach { (tag, name) ->
+                        LanguageOption(selected = currentLang == tag, label = name) { AppLanguage.apply(context, tag) }
+                    }
+                }
+            }
+        )
     }
 
 
@@ -197,12 +274,21 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.Center
         ) {
-            IconButton(onClick = { showHistory = true }) {
-                Icon(
-                    painterResource(R.drawable.ic_history),
-                    contentDescription = stringResource(R.string.history_title),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = { showLanguage = true }) {
+                    Icon(
+                        painterResource(R.drawable.ic_language),
+                        contentDescription = stringResource(R.string.app_language),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = { showHistory = true }) {
+                    Icon(
+                        painterResource(R.drawable.ic_history),
+                        contentDescription = stringResource(R.string.history_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             Spacer(Modifier.weight(1f))
             Text(expression.ifBlank { "0" }, fontSize = 26.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
@@ -297,6 +383,18 @@ private fun keyContentColor(role: KeyRole): Color = when (role) {
     KeyRole.OPERATOR -> MaterialTheme.colorScheme.onSecondaryContainer
     KeyRole.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
     KeyRole.STANDARD -> MaterialTheme.colorScheme.onSurface
+}
+
+@Composable
+private fun LanguageOption(selected: Boolean, label: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(4.dp))
+        Text(label)
+    }
 }
 
 @Composable

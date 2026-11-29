@@ -113,10 +113,9 @@ fun CalculatorApp(context: Context) {
                                             Tab.SETTINGS -> R.drawable.ic_tab_settings
                                         }
                                     ),
-                                    contentDescription = null
+                                    contentDescription = stringResource(t.labelRes)
                                 )
-                            },
-                            text = { Text(stringResource(t.labelRes)) }
+                            }
                         )
                     }
                 }
