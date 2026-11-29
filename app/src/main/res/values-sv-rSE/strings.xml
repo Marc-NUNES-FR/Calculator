@@ -81,6 +81,7 @@
     <string name="theme_auto">Auto</string>
     <string name="theme_color">Couleur du thème</string>
     <string name="theme_color_hint">La palette complète est générée à partir de cette teinte (Material You)</string>
+    <string name="apply_changes">Appliquer</string>
     <string name="key_rounding">Arrondi des touches</string>
     <string name="reset_all">Tout réinitialiser</string>
     <string name="tooltip_sin">Sinus (radians)</string>
