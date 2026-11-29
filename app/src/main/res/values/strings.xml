@@ -82,6 +82,12 @@
     <string name="theme_color">Couleur du thème</string>
     <string name="theme_color_hint">La palette complète est générée à partir de cette teinte (Material You)</string>
     <string name="apply_changes">Appliquer</string>
+    <string name="app_language">Langue de l\'appli</string>
+    <string name="system_default">Paramètre système par défaut</string>
+    <string name="select_items">Sélectionner</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="deselect_all">Tout désélectionner</string>
+    <string name="delete_selected">Supprimer</string>
     <string name="key_rounding">Arrondi des touches</string>
     <string name="reset_all">Tout réinitialiser</string>
     <string name="tooltip_sin">Sinus (radians)</string>
