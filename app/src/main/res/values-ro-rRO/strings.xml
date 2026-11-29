@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Calculator și Convertor</string>
+    <string name="app_name">Calculator &amp; Convertor</string>
     <string name="tab_calculator">Calculator</string>
     <string name="tab_converter">Convertor</string>
     <string name="tab_settings">Setări</string>
