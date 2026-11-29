@@ -20,6 +20,10 @@ on:
         description: 'Tout remettre à relire : retirer les approbations Crowdin avant upload (relecture 100% manuelle)'
         type: boolean
         default: false
+      approve_imported:
+        description: 'Marquer direct comme relu : auto-approuver les traductions importées par ce sync'
+        type: boolean
+        default: false
 
 jobs:
   sync:
@@ -182,7 +186,12 @@ jobs:
         if: ${{ inputs.upload_translations }}
         env:
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
-        run: crowdin upload translations --branch main --import-eq-suggestions --no-progress
+        run: |
+          if [ "${{ inputs.approve_imported }}" = "true" ]; then
+            crowdin upload translations --branch main --import-eq-suggestions --auto-approve-imported --no-progress
+          else
+            crowdin upload translations --branch main --import-eq-suggestions --no-progress
+          fi
 
       - name: Status after sync
         env:
