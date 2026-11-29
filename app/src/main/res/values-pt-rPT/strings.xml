@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Calculadora e Conversor</string>
+    <string name="app_name">Calculadora &amp; Conversor</string>
     <string name="tab_calculator">Calculadora</string>
     <string name="tab_converter">Conversor</string>
     <string name="tab_settings">Definições</string>
@@ -36,8 +36,8 @@
     <string name="imc_normal">Peso normal</string>
     <string name="imc_overweight">Excesso de peso</string>
     <string name="imc_obese1">Obesidade de grau I</string>
-    <string name="imc_obese2">Obesidade de grau II</string>
-    <string name="imc_obese3">Obesidade de grau III</string>
+    <string name="imc_obese2">Obesidade severa</string>
+    <string name="imc_obese3">Obesidade mórbida</string>
     <string name="imc_result">O seu IMC: %1$s (%2$s)</string>
     <string name="date_start">Data de início</string>
     <string name="date_end">Data de fim</string>
@@ -62,16 +62,16 @@
     <string name="iprange_synth_title">Resumo</string>
     <string name="iprange_entered">Endereço introduzido</string>
     <string name="iprange_netmask">Máscara de sub-rede</string>
-    <string name="iprange_wildcard">Máscara wildcard</string>
+    <string name="iprange_wildcard">Máscara invertida (wildcard)</string>
     <string name="iprange_class">Classe</string>
     <string name="iprange_private">Rede privada</string>
     <string name="iprange_public">Rede pública</string>
     <string name="iprange_range_title">Intervalo da sub-rede</string>
     <string name="iprange_network_id">Endereço de rede</string>
     <string name="iprange_broadcast">Endereço de difusão</string>
-    <string name="iprange_first">Primeiro host</string>
-    <string name="iprange_last">Último host</string>
-    <string name="iprange_hosts">Número de hosts: %1$s</string>
+    <string name="iprange_first">Primeiro Anfitrião</string>
+    <string name="iprange_last">Último Anfitrião</string>
+    <string name="iprange_hosts">Número de hosts :%1$s</string>
     <string name="iprange_hosts_count">%1$d hosts (em %2$d)</string>
     <string name="iprange_binary_title">Representação binária</string>
     <string name="iprange_bin_network">Rede</string>
@@ -80,7 +80,7 @@
     <string name="theme_mode">Modo do tema</string>
     <string name="theme_auto">Auto</string>
     <string name="theme_color">Cor do tema</string>
-    <string name="theme_color_hint">A paleta completa é gerada a partir deste tom (Material You)</string>
+    <string name="theme_color_hint">A paleta completa é gerada a partir desta sombra (Material You)</string>
     <string name="apply_changes">Aplicar</string>
     <string name="app_language">Idioma da aplicação</string>
     <string name="system_default">Padrão do sistema</string>
@@ -93,7 +93,7 @@
     <string name="tooltip_sin">Seno (radianos)</string>
     <string name="tooltip_cos">Cosseno (radianos)</string>
     <string name="tooltip_tan">Tangente (radianos)</string>
-    <string name="tooltip_pi">Pi (3.14159...)</string>
+    <string name="tooltip_pi">Pi (3,141 59...)</string>
     <string name="tooltip_ln">Logaritmo natural</string>
     <string name="tooltip_log">Logaritmo de base 10</string>
     <string name="tooltip_sqrt">Raiz quadrada</string>
