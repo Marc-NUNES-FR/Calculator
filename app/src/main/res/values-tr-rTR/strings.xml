@@ -79,11 +79,10 @@
     <string name="iprange_bin_broadcast">Diffusion</string>
     <string name="theme_mode">Mode du thème</string>
     <string name="theme_auto">Auto</string>
-    <string name="accentuation">Couleur d\'accentuation</string>
+    <string name="theme_color">Couleur du thème</string>
+    <string name="theme_color_hint">La palette complète est générée à partir de cette teinte (Material You)</string>
     <string name="key_rounding">Arrondi des touches</string>
     <string name="reset_all">Tout réinitialiser</string>
-    <string name="brightness">Luminosité</string>
-    <string name="custom_color">Couleur personnalisée</string>
     <string name="tooltip_sin">Sinus (radians)</string>
     <string name="tooltip_cos">Cosinus (radians)</string>
     <string name="tooltip_tan">Tangente (radians)</string>
