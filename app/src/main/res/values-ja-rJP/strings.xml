@@ -35,9 +35,9 @@
     <string name="imc_underweight">低体重</string>
     <string name="imc_normal">普通体重</string>
     <string name="imc_overweight">過体重</string>
-    <string name="imc_obese1">肥満(1度)</string>
-    <string name="imc_obese2">肥満(2度)</string>
-    <string name="imc_obese3">肥満(3度)</string>
+    <string name="imc_obese1">中等度肥満</string>
+    <string name="imc_obese2">重度肥満</string>
+    <string name="imc_obese3">病的肥満</string>
     <string name="imc_result">あなたのBMI: %1$s (%2$s)</string>
     <string name="date_start">開始日</string>
     <string name="date_end">終了日</string>

@@ -35,9 +35,9 @@
     <string name="imc_underweight">저체중</string>
     <string name="imc_normal">정상 체중</string>
     <string name="imc_overweight">과체중</string>
-    <string name="imc_obese1">1도 비만</string>
-    <string name="imc_obese2">2도 비만</string>
-    <string name="imc_obese3">3도 비만</string>
+    <string name="imc_obese1">중등도 비만</string>
+    <string name="imc_obese2">중증 비만</string>
+    <string name="imc_obese3">병적 비만</string>
     <string name="imc_result">나의 BMI: %1$s (%2$s)</string>
     <string name="date_start">시작 날짜</string>
     <string name="date_end">종료 날짜</string>

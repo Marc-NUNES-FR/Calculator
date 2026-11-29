@@ -35,9 +35,9 @@
     <string name="imc_underweight">Undervekt</string>
     <string name="imc_normal">Normalvekt</string>
     <string name="imc_overweight">Overvekt</string>
-    <string name="imc_obese1">Fedme grad 1</string>
-    <string name="imc_obese2">Fedme grad 2</string>
-    <string name="imc_obese3">Fedme grad 3</string>
+    <string name="imc_obese1">Moderat fedme</string>
+    <string name="imc_obese2">Alvorlig fedme</string>
+    <string name="imc_obese3">Morbid fedme</string>
     <string name="imc_result">BMI-en din: %1$s (%2$s)</string>
     <string name="date_start">Startdato</string>
     <string name="date_end">Sluttdato</string>
