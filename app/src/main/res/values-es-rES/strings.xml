@@ -62,7 +62,7 @@
     <string name="iprange_synth_title">Resumen</string>
     <string name="iprange_entered">Dirección introducida</string>
     <string name="iprange_netmask">Máscara de subred</string>
-    <string name="iprange_wildcard">Máscara wildcard</string>
+    <string name="iprange_wildcard">Máscara invertida (wildcard)</string>
     <string name="iprange_class">Clase</string>
     <string name="iprange_private">Red privada</string>
     <string name="iprange_public">Red pública</string>
@@ -72,7 +72,7 @@
     <string name="iprange_first">Primer host</string>
     <string name="iprange_last">Último host</string>
     <string name="iprange_hosts">Número de hosts: %1$s</string>
-    <string name="iprange_hosts_count">%1$d hosts (de %2$d)</string>
+    <string name="iprange_hosts_count">%1$d hosts (en %2$d)</string>
     <string name="iprange_binary_title">Representación binaria</string>
     <string name="iprange_bin_network">Red</string>
     <string name="iprange_bin_mask">Máscara</string>
@@ -86,7 +86,7 @@
     <string name="system_default">Predeterminado del sistema</string>
     <string name="select_items">Seleccionar</string>
     <string name="select_all">Seleccionar todo</string>
-    <string name="deselect_all">Deseleccionar todo</string>
+    <string name="deselect_all">Deselecciona todo</string>
     <string name="delete_selected">Eliminar</string>
     <string name="key_rounding">Redondeo de las teclas</string>
     <string name="reset_all">Restablecer todo</string>
