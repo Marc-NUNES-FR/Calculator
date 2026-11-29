@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Calculadora i Convertidor</string>
+    <string name="app_name">Calculadora &amp; Convertidor</string>
     <string name="tab_calculator">Calculadora</string>
     <string name="tab_converter">Convertidor</string>
     <string name="tab_settings">Paràmetres</string>
