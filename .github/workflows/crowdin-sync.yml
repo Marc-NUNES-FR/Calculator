@@ -21,19 +21,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-
       - name: Install Crowdin CLI
         run: |
-          curl -sSL https://downloads.crowdin.com/cli/v4/crowdin-cli.zip -o /tmp/crowdin-cli.zip
-          unzip -q /tmp/crowdin-cli.zip -d /opt
-          dir=$(find /opt -maxdepth 1 -type d -name 'crowdin-cli*')
-          chmod +x "$dir"/crowdin
-          echo "$dir" >> "$GITHUB_PATH"
+          curl -sSL https://github.com/crowdin/crowdin-cli/releases/latest/download/crowdin-linux-x64 -o /opt/crowdin
+          chmod +x /opt/crowdin
+          echo /opt >> "$GITHUB_PATH"
 
       - name: Check project connection
         env:
