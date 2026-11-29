@@ -2,6 +2,7 @@ package com.marcnunes.calculator.ui.settings
 
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,6 +36,13 @@ import android.content.Context
 import com.marcnunes.calculator.R
 import com.marcnunes.calculator.ui.theme.PaletteEngine
 import com.marcnunes.calculator.ui.theme.ThemeMode
+
+private val PRESET_HUES = listOf(0f, 30f, 55f, 120f, 165f, 210f, 260f, 300f, 330f)
+
+private fun hueDistance(a: Float, b: Float): Float {
+    val d = PaletteEngine.normalizeHue(a - b)
+    return if (d > 180f) 360f - d else d
+}
 
 @Composable
 fun SettingsScreen(
@@ -65,6 +74,22 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(20.dp))
         Text(stringResource(R.string.theme_color), fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            PRESET_HUES.forEach { presetHue ->
+                val selected = hueDistance(hue.value, presetHue) <= 10f
+                val seed = Color(PaletteEngine.seedColorFromHue(presetHue))
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .background(seed, CircleShape)
+                        .clickable { onHueChange(presetHue) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (selected) Text("✓", color = if (seed.luminance() > 0.5f) Color.Black else Color.White)
+                }
+            }
+        }
         Spacer(Modifier.height(12.dp))
         HueSlider(
             hue = hue.value,
