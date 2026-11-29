@@ -35,7 +35,7 @@
     <string name="imc_underweight">Недостаточный вес</string>
     <string name="imc_normal">Нормальный вес</string>
     <string name="imc_overweight">Избыточный вес</string>
-    <string name="imc_obese1">Умеренное ожирение</string>
+    <string name="imc_obese1">Ожирение I степени</string>
     <string name="imc_obese2">Тяжёлое ожирение</string>
     <string name="imc_obese3">Морбидное ожирение</string>
     <string name="imc_result">Ваш ИМТ: %1$s (%2$s)</string>
