@@ -27,10 +27,19 @@ jobs:
           chmod +x /opt/crowdin
           echo /opt >> "$GITHUB_PATH"
 
-      - name: Check project connection
+      - name: Status before sync
         env:
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
         run: crowdin status --no-progress
+
+      - name: List Crowdin files
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: |
+          project_id=$(grep -oP '^project_id:\s*\K\d+' crowdin.yml)
+          curl -sS -H "Authorization: Bearer $CROWDIN_PERSONAL_TOKEN" \
+            "https://api.crowdin.com/api/v2/projects/$project_id/files?limit=200" \
+            | jq -r '.data[] | "\(.data.id)\t\(.data.directoryId // "-")\t\(.data.path)"'
 
       - name: Upload sources
         if: ${{ inputs.upload_sources }}
@@ -43,3 +52,8 @@ jobs:
         env:
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
         run: crowdin upload translations --no-progress
+
+      - name: Status after sync
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: crowdin status --no-progress
