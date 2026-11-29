@@ -2,6 +2,7 @@ name: Crowdin Sync
 
 on:
   workflow_dispatch:
+
     inputs:
       upload_sources:
         description: 'Uploader aussi la source (values/strings.xml) vers Crowdin'
@@ -11,11 +12,16 @@ on:
         description: 'Uploader les traductions du repo vers Crowdin'
         type: boolean
         default: true
+      reset_crowdin_file:
+        description: 'DANGER : supprimer strings.xml dans Crowdin (purge toutes les traductions) avant réimport'
+        type: boolean
+        default: false
 
 jobs:
   sync:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+
 
     steps:
       - name: Checkout repository
@@ -40,6 +46,25 @@ jobs:
           curl -sS -H "Authorization: Bearer $CROWDIN_PERSONAL_TOKEN" \
             "https://api.crowdin.com/api/v2/projects/$project_id/files?limit=200" \
             | jq -r '.data[] | "\(.data.id)\t\(.data.directoryId // "-")\t\(.data.path)"'
+
+      - name: Reset Crowdin file
+        if: ${{ inputs.reset_crowdin_file }}
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: |
+          project_id=$(grep -oP '^project_id:\s*\K\d+' crowdin.yml)
+          file_id=$(curl -sS -H "Authorization: Bearer $CROWDIN_PERSONAL_TOKEN" \
+            "https://api.crowdin.com/api/v2/projects/$project_id/files?limit=200" \
+            | jq -r '.data[] | select(.data.path=="app/src/main/res/values/strings.xml") | .data.id' | head -1)
+          if [ -n "$file_id" ]; then
+            code=$(curl -sS -o /tmp/delete-out.txt -w "%{http_code}" -X DELETE \
+              -H "Authorization: Bearer $CROWDIN_PERSONAL_TOKEN" \
+              "https://api.crowdin.com/api/v2/projects/$project_id/files/$file_id")
+            echo "Deleted file $file_id (HTTP $code)"
+            cat /tmp/delete-out.txt
+          else
+            echo "File 'app/src/main/res/values/strings.xml' not found in Crowdin"
+          fi
 
       - name: Upload sources
         if: ${{ inputs.upload_sources }}
