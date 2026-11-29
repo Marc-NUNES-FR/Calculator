@@ -82,6 +82,12 @@
     <string name="theme_color">Колір теми</string>
     <string name="theme_color_hint">Повна палітра створюється на основі цього відтінку (Material You)</string>
     <string name="apply_changes">Застосувати</string>
+    <string name="app_language">Мова застосунку</string>
+    <string name="system_default">Системне значення за замовчуванням</string>
+    <string name="select_items">Вибрати</string>
+    <string name="select_all">Вибрати всі</string>
+    <string name="deselect_all">Зняти виділення</string>
+    <string name="delete_selected">Видалити</string>
     <string name="key_rounding">Округлення кнопок</string>
     <string name="reset_all">Скинути все</string>
     <string name="tooltip_sin">Синус (радіани)</string>

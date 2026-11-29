@@ -82,6 +82,12 @@
     <string name="theme_color">Culoarea temei</string>
     <string name="theme_color_hint">Paleta completă este generată din această nuanță (Material You)</string>
     <string name="apply_changes">Aplicare</string>
+    <string name="app_language">Limba aplicației</string>
+    <string name="system_default">Setare implicită a sistemului</string>
+    <string name="select_items">Selectare</string>
+    <string name="select_all">Selectează tot</string>
+    <string name="deselect_all">Deselectează tot</string>
+    <string name="delete_selected">Șterge</string>
     <string name="key_rounding">Rotunjirea tastelor</string>
     <string name="reset_all">Resetare completă</string>
     <string name="tooltip_sin">Sinus (radiani)</string>

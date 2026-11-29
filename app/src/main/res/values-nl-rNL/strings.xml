@@ -82,6 +82,12 @@
     <string name="theme_color">Themakleur</string>
     <string name="theme_color_hint">Het volledige palet wordt gegenereerd op basis van deze tint (Material You)</string>
     <string name="apply_changes">Toepassen</string>
+    <string name="app_language">App-taal</string>
+    <string name="system_default">Systeemstandaard</string>
+    <string name="select_items">Selecteren</string>
+    <string name="select_all">Alles selecteren</string>
+    <string name="deselect_all">Alles deselecteren</string>
+    <string name="delete_selected">Verwijderen</string>
     <string name="key_rounding">Afronding van de toetsen</string>
     <string name="reset_all">Alles herstellen</string>
     <string name="tooltip_sin">Sinus (radialen)</string>
