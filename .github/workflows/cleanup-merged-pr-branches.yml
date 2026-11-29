@@ -27,7 +27,7 @@ jobs:
 
           default_branch=$(gh repo view "$GITHUB_REPOSITORY" --json defaultBranchRef --jq .defaultBranchRef.name)
           repo_owner=$(gh repo view "$GITHUB_REPOSITORY" --json owner --jq .owner.login)
-          protected="$default_branch Main main"
+          protected="$default_branch Main main backup"
           echo "Branches protégées : $protected"
 
           gh pr list --repo "$GITHUB_REPOSITORY" --state merged --limit 500 \
