@@ -1,0 +1,56 @@
+name: Clean workflow runs
+
+on:
+  workflow_dispatch:
+    inputs:
+      keep_days:
+        description: "Jours d'historique à conserver (les runs plus anciens sont supprimés, 0 = tout)"
+        required: false
+        default: "7"
+      dry_run:
+        description: "Mode essai : liste sans supprimer"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Delete old workflow runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          keep_days="${{ inputs.keep_days }}"
+          dry_run="${{ inputs.dry_run }}"
+          cutoff=$(date -u -d "$keep_days days ago" +%Y-%m-%dT%H:%M:%SZ)
+          echo "Runs terminés créés avant $cutoff"
+
+          ids=$(gh run list --repo "$GITHUB_REPOSITORY" --limit 1000 --status completed \
+            --json databaseId,createdAt \
+            --jq ".[] | select(.createdAt < \"$cutoff\") | .databaseId")
+          [ -z "$ids" ] && { echo "Rien à supprimer."; exit 0; }
+
+          total=$(printf '%s\n' "$ids" | wc -l)
+          echo "$total run(s) à supprimer"
+          deleted=0
+          failed=0
+          for id in $ids; do
+            if [ "$dry_run" = "true" ]; then
+              echo "[dry-run] run $id conservé"
+              continue
+            fi
+            if gh run delete "$id" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              deleted=$((deleted + 1))
+            else
+              echo "Échec pour le run $id"
+              failed=$((failed + 1))
+            fi
+          done
+          echo "Supprimés : $deleted — Échecs : $failed"
