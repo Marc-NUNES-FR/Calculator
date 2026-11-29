@@ -1,17 +1,16 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android") version "2.4.10"
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.10"
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
-    namespace = "org.marc.nunes.calculator"
-    compileSdk = 35
+    namespace = "com.marcnunes.calculator"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "org.marc.nunes.calculator"
+        applicationId = "com.marcnunes.calculator"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
     }
@@ -40,5 +39,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    implementation("me.tatarka.google.material:material-color-utilities:0.1.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

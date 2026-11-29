@@ -33,16 +33,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marcnunes.calculator.R
 import com.marcnunes.calculator.ui.theme.keyShape
-import androidx.compose.foundation.TooltipBox
-import androidx.compose.material3.Tooltip
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import kotlin.math.*
 
 data class HistoryEntry(val expression: String, val result: String)
@@ -166,7 +170,11 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
             verticalArrangement = Arrangement.Center
         ) {
             IconButton(onClick = { showHistory = true }) {
-                Icon(painterResource(R.drawable.ic_history), contentDescription = stringResource(R.string.history_title))
+                Icon(
+                    painterResource(R.drawable.ic_history),
+                    contentDescription = stringResource(R.string.history_title),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             Spacer(Modifier.weight(1f))
             Text(expression.ifBlank { "0" }, fontSize = 26.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
@@ -206,13 +214,15 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
                         }
                         if (sciDescription != null) {
                             TooltipBox(
-                                tooltip = { Tooltip(text = sciDescription) },
+                                positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                                tooltip = { PlainTooltip { Text(sciDescription) } },
+                                state = rememberTooltipState(),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Key(k, keyShape(cornerPct), Modifier.fillMaxWidth(), highlight = false) { expression += k }
+                                Key(k, keyShape(cornerPct), Modifier.fillMaxWidth(), role = KeyRole.OPERATOR) { expression += k }
                             }
                         } else {
-                            Key(k, keyShape(cornerPct), Modifier.weight(1f), highlight = false) { expression += k }
+                            Key(k, keyShape(cornerPct), Modifier.weight(1f), role = KeyRole.OPERATOR) { expression += k }
                         }
                     }
                 }
@@ -254,20 +264,22 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
                     val isIcon = (k == "X")
                     if (description != null) {
                         TooltipBox(
-                            tooltip = { Tooltip(text = description) },
+                            positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                            tooltip = { PlainTooltip { Text(description) } },
+                            state = rememberTooltipState(),
                             modifier = Modifier.weight(1f)
                         ) {
                             if (isIcon) {
-                                IconKey(R.drawable.ic_backspace, keyShape(cornerPct), Modifier.fillMaxWidth(), highlight = (k in listOf("=", "÷", "×", "−", "+")), onClick = onClick)
+                                IconKey(R.drawable.ic_backspace, keyShape(cornerPct), Modifier.fillMaxWidth(), role = keyRole(k), onClick = onClick)
                             } else {
-                                Key(k, keyShape(cornerPct), Modifier.fillMaxWidth(), highlight = (k in listOf("=", "÷", "×", "−", "+")), onClick = onClick)
+                                Key(k, keyShape(cornerPct), Modifier.fillMaxWidth(), role = keyRole(k), onClick = onClick)
                             }
                         }
                     } else {
                         if (isIcon) {
-                            IconKey(R.drawable.ic_backspace, keyShape(cornerPct), Modifier.weight(1f), highlight = (k in listOf("=", "÷", "×", "−", "+")), onClick = onClick)
+                            IconKey(R.drawable.ic_backspace, keyShape(cornerPct), Modifier.weight(1f), role = keyRole(k), onClick = onClick)
                         } else {
-                            Key(k, keyShape(cornerPct), Modifier.weight(1f), highlight = (k in listOf("=", "÷", "×", "−", "+")), onClick = onClick)
+                            Key(k, keyShape(cornerPct), Modifier.weight(1f), role = keyRole(k), onClick = onClick)
                         }
                     }
                 }
@@ -280,28 +292,55 @@ fun CalculatorScreen(context: Context, cornerPct: Int) {
     }
 }
 
+private enum class KeyRole { STANDARD, OPERATOR, NEUTRAL, ACCENT }
+
+private val SCIENTIFIC_KEYS = setOf("sin(", "cos(", "tan(", "π", "ln(", "log(", "√", "^", "EXP", "x!", "(", ")")
+
+private fun keyRole(k: String): KeyRole = when (k) {
+    "=" -> KeyRole.ACCENT
+    "%", "÷", "×", "−", "+", "±" -> KeyRole.OPERATOR
+    "AC", "X" -> KeyRole.NEUTRAL
+    else -> if (k in SCIENTIFIC_KEYS) KeyRole.OPERATOR else KeyRole.STANDARD
+}
+
 @Composable
-private fun IconKey(iconRes: Int, shape: androidx.compose.foundation.shape.RoundedCornerShape, modifier: Modifier = Modifier, highlight: Boolean = false, onClick: () -> Unit) {
+private fun keyContainerColor(role: KeyRole): Color = when (role) {
+    KeyRole.ACCENT -> MaterialTheme.colorScheme.primary
+    KeyRole.OPERATOR -> MaterialTheme.colorScheme.secondaryContainer
+    KeyRole.NEUTRAL -> MaterialTheme.colorScheme.surfaceContainerHighest
+    KeyRole.STANDARD -> MaterialTheme.colorScheme.surfaceContainerHigh
+}
+
+@Composable
+private fun keyContentColor(role: KeyRole): Color = when (role) {
+    KeyRole.ACCENT -> MaterialTheme.colorScheme.onPrimary
+    KeyRole.OPERATOR -> MaterialTheme.colorScheme.onSecondaryContainer
+    KeyRole.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
+    KeyRole.STANDARD -> MaterialTheme.colorScheme.onSurface
+}
+
+@Composable
+private fun IconKey(iconRes: Int, shape: RoundedCornerShape, modifier: Modifier = Modifier, role: KeyRole = KeyRole.STANDARD, onClick: () -> Unit) {
     Box(
         modifier
             .height(64.dp)
-            .background(if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant, shape)
+            .background(keyContainerColor(role), shape)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Icon(painterResource(iconRes), contentDescription = null, tint = if (highlight) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
+        Icon(painterResource(iconRes), contentDescription = null, tint = keyContentColor(role))
     }
 }
 
 @Composable
-private fun Key(label: String, shape: androidx.compose.foundation.shape.RoundedCornerShape, modifier: Modifier = Modifier, highlight: Boolean = false, onClick: () -> Unit) {
+private fun Key(label: String, shape: RoundedCornerShape, modifier: Modifier = Modifier, role: KeyRole = KeyRole.STANDARD, onClick: () -> Unit) {
     Box(
         modifier
             .height(64.dp)
-            .background(if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant, shape)
+            .background(keyContainerColor(role), shape)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Text(label, fontSize = 20.sp, color = if (highlight) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
+        Text(label, fontSize = 20.sp, color = keyContentColor(role))
     }
 }
