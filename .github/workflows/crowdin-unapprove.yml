@@ -27,34 +27,50 @@ jobs:
           api="https://api.crowdin.com/api/v2/projects/$project_id"
           auth="Authorization: Bearer $CROWDIN_PERSONAL_TOKEN"
 
-          file_ids=$(curl -sS -H "$auth" "$api/files?limit=200" | jq -r '.data[].data.id')
+          get_json() {
+            local url="$1" out="$2" code try
+            for try in 1 2 3; do
+              code=$(curl -sS -o "$out" -w '%{http_code}' -H "$auth" "$url")
+              if [ "$code" = "200" ]; then return 0; fi
+              echo "GET $url : HTTP $code (essai $try/3)"
+              head -c 300 "$out" || true
+              echo
+              case "$code" in
+                429|5??) sleep 5 ;;
+                *) return 1 ;;
+              esac
+            done
+            return 1
+          }
+
+          file_ids=$(curl -sS -H "$auth" "$api/files?limit=200" | jq -r '.data[]?.data.id // empty')
           for fid in $file_ids; do
             code=$(curl -sS -o /tmp/bulk-out.txt -w '%{http_code}' -X DELETE -H "$auth" "$api/approvals?fileId=$fid")
             echo "File $fid bulk delete approvals: HTTP $code"
-            [ "$code" = "204" ] || head -c 500 /tmp/bulk-out.txt
+            [ "$code" = "204" ] || head -c 300 /tmp/bulk-out.txt
           done
 
-          langs=$(curl -sS -H "$auth" "$api/languages?limit=200" | jq -r '.data[].data | (.languageId // .id)')
+          get_json "$api/languages?limit=200" /tmp/languages.json
+          langs=$(jq -r '.data[]?.data | (.languageId // .id // empty)' /tmp/languages.json)
           failed=0
           for lang in $langs; do
             while :; do
-              code=$(curl -sS -o /tmp/approvals.json -w '%{http_code}' -H "$auth" "$api/approvals?languageId=$lang&limit=500")
-              if [ "$code" = "429" ]; then sleep 5; continue; fi
-              if [ "$code" != "200" ]; then
-                echo "GET approvals ($lang): HTTP $code"
-                head -c 300 /tmp/approvals.json
+              if ! get_json "$api/approvals?languageId=$lang&limit=500" /tmp/approvals.json; then
                 failed=$((failed + 1))
                 break
               fi
               ids=$(jq -r '.data[]?.data.id // empty' /tmp/approvals.json)
               [ -z "$ids" ] && break
-              count=$(echo "$ids" | wc -l)
               for id in $ids; do
-                curl -sS -o /dev/null -X DELETE -H "$auth" "$api/approvals/$id"
+                dcode=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE -H "$auth" "$api/approvals/$id")
+                if [ "$dcode" = "429" ]; then
+                  sleep 5
+                  curl -sS -o /dev/null -X DELETE -H "$auth" "$api/approvals/$id" || true
+                fi
                 sleep 0.05
               done
-              echo "Lang $lang: removed $count approvals"
             done
+            echo "Lang $lang: done"
           done
           if [ "$failed" -ne 0 ]; then
             echo "$failed language(s) failed"

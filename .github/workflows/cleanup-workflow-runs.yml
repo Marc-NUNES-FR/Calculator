@@ -31,14 +31,15 @@ jobs:
           dry_run="${{ inputs.dry_run }}"
           echo "On garde les $keep dernier(s) run(s) de chaque workflow."
 
-          list_args=(run list --repo "$GITHUB_REPOSITORY" --limit 1000 --status completed
-            --json databaseId,workflowName,createdAt --arg keep "$keep")
+          gh run list --repo "$GITHUB_REPOSITORY" --limit 1000 --status completed \
+            --json databaseId,workflowName,createdAt > /tmp/runs.json
 
-          gh "${list_args[@]}" \
-            --jq 'group_by(.workflowName)[] | "\(.[0].workflowName) : \(length) run(s), \((.[($keep | tonumber):] | length)) a supprimer"' | sort
+          jq -r --arg keep "$keep" \
+            'group_by(.workflowName)[] | "\(.[0].workflowName) : \(length) run(s), \((.[($keep | tonumber):] | length)) a supprimer"' \
+            /tmp/runs.json | sort
 
-          ids=$(gh "${list_args[@]}" \
-            --jq 'group_by(.workflowName)[] | .[($keep | tonumber):][].databaseId')
+          ids=$(jq -r --arg keep "$keep" \
+            'group_by(.workflowName)[] | .[($keep | tonumber):][].databaseId' /tmp/runs.json)
           [ -z "$ids" ] && { echo "Rien a supprimer."; exit 0; }
 
           total=$(printf '%s\n' "$ids" | wc -l)
