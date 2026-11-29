@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hesap Makinesi ve Dönüştürücü</string>
+    <string name="app_name">Hesap Makinesi &amp; Dönüştürücü</string>
     <string name="tab_calculator">Hesap Makinesi</string>
     <string name="tab_converter">Dönüştürücü</string>
     <string name="tab_settings">Ayarlar</string>
