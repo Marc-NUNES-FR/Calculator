@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -71,8 +73,8 @@ fun CalculatorApp(context: Context) {
 
     CalculatorTheme(hue = hue.value, darkTheme = darkTheme) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Spacer(Modifier.height(16.dp))
+            Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                Spacer(Modifier.height(8.dp))
                 TabRow(selectedTabIndex = tab.value.ordinal) {
                     Tab.entries.forEach { t ->
                         Tab(
