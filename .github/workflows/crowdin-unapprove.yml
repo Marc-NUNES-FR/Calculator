@@ -1,0 +1,46 @@
+name: Crowdin Unapprove
+
+on:
+  workflow_dispatch:
+
+jobs:
+  unapprove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install Crowdin CLI
+        run: |
+          curl -sSL https://github.com/crowdin/crowdin-cli/releases/latest/download/crowdin-linux-x64 -o /opt/crowdin
+          chmod +x /opt/crowdin
+          echo /opt >> "$GITHUB_PATH"
+
+      - name: Remove all approvals
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: |
+          project_id=$(grep -oP '^project_id:\s*\K\d+' crowdin.yml)
+          api="https://api.crowdin.com/api/v2/projects/$project_id"
+          auth="Authorization: Bearer $CROWDIN_PERSONAL_TOKEN"
+          code=$(curl -sS -o /tmp/bulk-out.txt -w "%{http_code}" -X DELETE -H "$auth" "$api/approvals")
+          echo "Bulk delete approvals: HTTP $code"
+          if [ "$code" != "204" ]; then
+            while :; do
+              ids=$(curl -sS -H "$auth" "$api/approvals?limit=500" | jq -r '.data[].data.id')
+              [ -z "$ids" ] && break
+              count=$(echo "$ids" | wc -l)
+              for id in $ids; do
+                curl -sS -o /dev/null -X DELETE -H "$auth" "$api/approvals/$id"
+                sleep 0.1
+              done
+              echo "Removed $count approvals"
+            done
+          fi
+
+      - name: Status after unapprove
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: crowdin status --branch main --no-progress
