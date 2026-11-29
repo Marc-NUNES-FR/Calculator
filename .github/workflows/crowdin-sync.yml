@@ -1,0 +1,53 @@
+name: Crowdin Sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_sources:
+        description: 'Uploader aussi la source (values/strings.xml) vers Crowdin'
+        type: boolean
+        default: false
+      upload_translations:
+        description: 'Uploader les traductions du repo vers Crowdin'
+        type: boolean
+        default: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Crowdin CLI
+        run: |
+          curl -sSL https://downloads.crowdin.com/cli/v4/crowdin-cli.zip -o /tmp/crowdin-cli.zip
+          unzip -q /tmp/crowdin-cli.zip -d /opt
+          dir=$(find /opt -maxdepth 1 -type d -name 'crowdin-cli*')
+          chmod +x "$dir"/crowdin
+          echo "$dir" >> "$GITHUB_PATH"
+
+      - name: Check project connection
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: crowdin status --no-progress
+
+      - name: Upload sources
+        if: ${{ inputs.upload_sources }}
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: crowdin upload sources --no-progress
+
+      - name: Upload translations
+        if: ${{ inputs.upload_translations }}
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: crowdin upload translations --no-progress
