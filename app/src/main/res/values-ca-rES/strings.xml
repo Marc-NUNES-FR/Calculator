@@ -82,6 +82,12 @@
     <string name="theme_color">Color del tema</string>
     <string name="theme_color_hint">La paleta completa es genera a partir d\'aquest to (Material You)</string>
     <string name="apply_changes">Aplica</string>
+    <string name="app_language">Idioma de l\'aplicació</string>
+    <string name="system_default">Per defecte del sistema</string>
+    <string name="select_items">Selecciona</string>
+    <string name="select_all">Selecciona-ho tot</string>
+    <string name="deselect_all">Desselecciona-ho tot</string>
+    <string name="delete_selected">Suprimeix</string>
     <string name="key_rounding">Arrodoniment de les tecles</string>
     <string name="reset_all">Restableix-ho tot</string>
     <string name="tooltip_sin">Sinus (radians)</string>

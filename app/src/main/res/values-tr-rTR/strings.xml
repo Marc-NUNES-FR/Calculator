@@ -82,6 +82,12 @@
     <string name="theme_color">Tema rengi</string>
     <string name="theme_color_hint">Tüm palet bu renk tonundan oluşturulur (Material You)</string>
     <string name="apply_changes">Uygula</string>
+    <string name="app_language">Uygulama dili</string>
+    <string name="system_default">Sistem varsayılanı</string>
+    <string name="select_items">Seç</string>
+    <string name="select_all">Tümünü seç</string>
+    <string name="deselect_all">Seçimi kaldır</string>
+    <string name="delete_selected">Sil</string>
     <string name="key_rounding">Tuş yuvarlaması</string>
     <string name="reset_all">Tümünü sıfırla</string>
     <string name="tooltip_sin">Sinüs (radyan)</string>
