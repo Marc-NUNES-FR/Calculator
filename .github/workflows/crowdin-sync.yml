@@ -82,7 +82,7 @@ jobs:
         if: ${{ inputs.upload_translations }}
         env:
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
-        run: crowdin upload translations --branch main --no-progress
+        run: crowdin upload translations --branch main --import-eq-suggestions --no-progress
 
       - name: Status after sync
         env:
