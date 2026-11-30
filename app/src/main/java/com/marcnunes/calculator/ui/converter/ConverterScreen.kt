@@ -6,7 +6,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -144,13 +142,13 @@ fun ConverterScreen(context: Context) {
         ) {
             items(Categories.tools.size) { i ->
                 val t = Categories.tools[i]
-                ElevatedCard(onClick = { tool = t }, modifier = Modifier.height(88.dp)) {
+                ElevatedCard(onClick = { tool = t }, modifier = Modifier.height(80.dp)) {
                     Column(
                         Modifier.fillMaxSize().padding(4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        t.iconRes?.let { ToolIcon(it, t.accentRes, Modifier.size(40.dp), i) }
+                        t.iconRes?.let { ToolIcon(it, t.accentRes, Modifier.size(28.dp)) }
                         Spacer(Modifier.height(4.dp))
                         Text(stringResource(t.nameRes), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     }
@@ -171,25 +169,13 @@ private fun ToolHeader(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun ToolIcon(iconRes: Int, accentRes: Int?, modifier: Modifier = Modifier, index: Int = 0) {
-    val containers = listOf(
-        MaterialTheme.colorScheme.primaryContainer,
-        MaterialTheme.colorScheme.secondaryContainer,
-        MaterialTheme.colorScheme.tertiaryContainer
-    )
-    val onColors = listOf(
-        MaterialTheme.colorScheme.onPrimaryContainer,
-        MaterialTheme.colorScheme.onSecondaryContainer,
-        MaterialTheme.colorScheme.onTertiaryContainer
-    )
-    val idx = index % 3
-    val container = containers[idx]
-    val onColor = onColors[idx]
-    val accent = lerp(onColor, container, 0.45f)
-    Box(modifier.background(container, CircleShape), contentAlignment = Alignment.Center) {
-        Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(onColor))
+private fun ToolIcon(iconRes: Int, accentRes: Int?, modifier: Modifier = Modifier) {
+    val primary = MaterialTheme.colorScheme.primary
+    val accent2 = lerp(primary, Color.Black, 0.45f)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Image(painterResource(iconRes), contentDescription = null, modifier = Modifier.fillMaxSize().padding(2.dp), contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(primary))
         accentRes?.let {
-            Image(painterResource(it), contentDescription = null, modifier = Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(accent))
+            Image(painterResource(it), contentDescription = null, modifier = Modifier.fillMaxSize().padding(2.dp), contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(accent2))
         }
     }
 }
