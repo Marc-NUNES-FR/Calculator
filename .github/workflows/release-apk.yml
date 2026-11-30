@@ -32,8 +32,23 @@ jobs:
       - name: Grant execute permission to Gradle wrapper
         run: chmod +x ./gradlew
 
+      - name: Decode signing keystore
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > keystore.jks
+          else
+            echo "No signing keystore configured, APK will fall back to debug signature"
+          fi
+
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
 
       - name: Prepare build artifacts and archives
         run: |
@@ -48,8 +63,8 @@ jobs:
           ZIP_NAME="Calculator-$TAG.zip"
           TAR_NAME="Calculator-$TAG.tar.gz"
 
-          # Copie et renommage de l'APK
-          cp app/build/outputs/apk/debug/app-debug.apk "./$APK_NAME"
+          # Copie et renommage de l'APK (release = signée avec la clé CI si configurée)
+          cp app/build/outputs/apk/release/app-release.apk "./$APK_NAME"
 
           # Compression des archives
           zip -j "$ZIP_NAME" "./$APK_NAME"

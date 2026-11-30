@@ -15,10 +15,32 @@ android {
         versionName = "1.0"
     }
 
+    val signingKeystore = rootProject.file("keystore.jks")
+    val signingFromEnv = System.getenv("SIGNING_KEYSTORE_BASE64") != null &&
+            System.getenv("SIGNING_KEYSTORE_PASSWORD") != null &&
+            System.getenv("SIGNING_KEY_ALIAS") != null &&
+            System.getenv("SIGNING_KEY_PASSWORD") != null
+
+    signingConfigs {
+        if (signingFromEnv) {
+            create("ci") {
+                storeFile = signingKeystore
+                storePassword = System.getenv("SIGNING_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = if (signingFromEnv) {
+                signingConfigs.getByName("ci")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
     compileOptions {

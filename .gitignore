@@ -6,6 +6,8 @@
 /build
 /captures
 .cxx
+keystore.jks
+*.jks
 
 # Crowdin
 .env
