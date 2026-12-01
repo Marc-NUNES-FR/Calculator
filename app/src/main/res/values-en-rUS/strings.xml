@@ -82,6 +82,8 @@
     <string name="theme_color">Theme color</string>
     <string name="theme_color_hint">The full palette is generated from this hue (Material You)</string>
     <string name="apply_changes">Apply</string>
+    <string name="visible_conversions">Conversions visibles</string>
+    <string name="visible_conversions_hint">Décoche les outils à masquer dans le convertisseur</string>
     <string name="app_language">App language</string>
     <string name="system_default">System default</string>
     <string name="select_items">Select</string>
