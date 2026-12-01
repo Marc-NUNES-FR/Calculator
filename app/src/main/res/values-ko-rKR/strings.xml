@@ -82,6 +82,8 @@
     <string name="theme_color">테마 색상</string>
     <string name="theme_color_hint">이 색조를 기반으로 전체 팔레트가 생성됩니다 (Material You)</string>
     <string name="apply_changes">적용</string>
+    <string name="visible_conversions">Conversions visibles</string>
+    <string name="visible_conversions_hint">Décoche les outils à masquer dans le convertisseur</string>
     <string name="app_language">응용의 언어</string>
     <string name="system_default">기본 시스템 설정</string>
     <string name="select_items">선택</string>
