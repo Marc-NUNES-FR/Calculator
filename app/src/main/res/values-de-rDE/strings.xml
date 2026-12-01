@@ -82,6 +82,8 @@
     <string name="theme_color">Designfarbe</string>
     <string name="theme_color_hint">Die vollständige Palette wird aus diesem Farbton erzeugt (Material You)</string>
     <string name="apply_changes">Übernehmen</string>
+    <string name="visible_conversions">Conversions visibles</string>
+    <string name="visible_conversions_hint">Décoche les outils à masquer dans le convertisseur</string>
     <string name="app_language">App-Sprache</string>
     <string name="system_default">Systemstandard</string>
     <string name="select_items">Auswählen</string>

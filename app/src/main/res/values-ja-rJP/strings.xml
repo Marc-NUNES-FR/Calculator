@@ -82,6 +82,8 @@
     <string name="theme_color">テーマカラー</string>
     <string name="theme_color_hint">この色合いから完全なパレットが生成されます (Material You)</string>
     <string name="apply_changes">適用</string>
+    <string name="visible_conversions">Conversions visibles</string>
+    <string name="visible_conversions_hint">Décoche les outils à masquer dans le convertisseur</string>
     <string name="app_language">アプリの言語</string>
     <string name="system_default">システムのデフォルト</string>
     <string name="select_items">選択</string>

@@ -82,6 +82,8 @@
     <string name="theme_color">Temafarge</string>
     <string name="theme_color_hint">Den komplette paletten er generert fra denne skyggen (Material You)</string>
     <string name="apply_changes">Bruk</string>
+    <string name="visible_conversions">Conversions visibles</string>
+    <string name="visible_conversions_hint">Décoche les outils à masquer dans le convertisseur</string>
     <string name="app_language">App språk</string>
     <string name="system_default">Systemstandard</string>
     <string name="select_items">Velg</string>

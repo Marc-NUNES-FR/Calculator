@@ -82,6 +82,8 @@
     <string name="theme_color">Color del tema</string>
     <string name="theme_color_hint">La paleta completa se genera a partir de este tono (Material You)</string>
     <string name="apply_changes">Aplicar</string>
+    <string name="visible_conversions">Conversions visibles</string>
+    <string name="visible_conversions_hint">Décoche les outils à masquer dans le convertisseur</string>
     <string name="app_language">Idioma de la aplicación</string>
     <string name="system_default">Predeterminado del sistema</string>
     <string name="select_items">Seleccionar</string>

@@ -82,6 +82,8 @@
     <string name="theme_color">主题颜色</string>
     <string name="theme_color_hint">完整配色由该色调生成 (Material You)</string>
     <string name="apply_changes">应用</string>
+    <string name="visible_conversions">Conversions visibles</string>
+    <string name="visible_conversions_hint">Décoche les outils à masquer dans le convertisseur</string>
     <string name="app_language">应用语言</string>
     <string name="system_default">系统默认</string>
     <string name="select_items">选择</string>

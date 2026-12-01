@@ -82,6 +82,8 @@
     <string name="theme_color">Themakleur</string>
     <string name="theme_color_hint">Het volledige palet wordt gegenereerd op basis van deze tint (Material You)</string>
     <string name="apply_changes">Toepassen</string>
+    <string name="visible_conversions">Conversions visibles</string>
+    <string name="visible_conversions_hint">Décoche les outils à masquer dans le convertisseur</string>
     <string name="app_language">App-taal</string>
     <string name="system_default">Systeemstandaard</string>
     <string name="select_items">Selecteren</string>
