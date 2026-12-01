@@ -82,6 +82,8 @@
     <string name="theme_color">Kolor motywu</string>
     <string name="theme_color_hint">Pełna paleta jest generowana z tego odcienia (Material You)</string>
     <string name="apply_changes">Zastosuj</string>
+    <string name="visible_conversions">Conversions visibles</string>
+    <string name="visible_conversions_hint">Décoche les outils à masquer dans le convertisseur</string>
     <string name="app_language">Język aplikacji</string>
     <string name="system_default">Domyślne ustawienie systemu</string>
     <string name="select_items">Wybierz</string>
