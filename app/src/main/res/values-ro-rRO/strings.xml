@@ -82,6 +82,8 @@
     <string name="theme_color">Culoarea temei</string>
     <string name="theme_color_hint">Paleta completă este generată din această nuanță (Material You)</string>
     <string name="apply_changes">Aplicare</string>
+    <string name="visible_conversions">Conversions visibles</string>
+    <string name="visible_conversions_hint">Décoche les outils à masquer dans le convertisseur</string>
     <string name="app_language">Limba aplicației</string>
     <string name="system_default">Setare implicită a sistemului</string>
     <string name="select_items">Selectare</string>
