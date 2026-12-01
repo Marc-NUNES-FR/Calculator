@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,15 +15,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -37,7 +44,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.content.Context
+import com.marcnunes.calculator.AppLanguage
 import com.marcnunes.calculator.R
+import com.marcnunes.calculator.ui.converter.Categories
 import com.marcnunes.calculator.ui.theme.PaletteEngine
 import com.marcnunes.calculator.ui.theme.ThemeMode
 
@@ -48,20 +57,26 @@ private fun hueDistance(a: Float, b: Float): Float {
     return if (d > 180f) 360f - d else d
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     context: Context,
     themeMode: MutableState<ThemeMode>,
     hue: MutableState<Float>,
     cornerPct: MutableState<Int>,
+    hiddenTools: MutableState<Set<String>>,
     onReset: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onHueChange: (Float) -> Unit,
-    onCornerChange: (Int) -> Unit
+    onCornerChange: (Int) -> Unit,
+    onHiddenToolsChange: (Set<String>) -> Unit
 ) {
     var draftMode by remember { mutableStateOf(themeMode.value) }
     var draftHue by remember { mutableStateOf(hue.value) }
+    var showLanguage by remember { mutableStateOf(false) }
     val dirty = draftMode != themeMode.value || hueDistance(draftHue, hue.value) > 0.01f
+    val currentLangTag = AppLanguage.current(context)
+    val currentLangName = currentLangTag?.let { AppLanguage.LANGUAGES[it] } ?: stringResource(R.string.system_default)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Text(stringResource(R.string.tab_settings), fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -149,10 +164,71 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(24.dp))
+        Text(stringResource(R.string.app_language), fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(onClick = { showLanguage = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(currentLangName, maxLines = 1)
+        }
+
+        Spacer(Modifier.height(24.dp))
+        Text(stringResource(R.string.visible_conversions), fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(R.string.visible_conversions_hint), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(8.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Categories.tools.forEach { t ->
+                val visible = t.key !in hiddenTools.value
+                FilterChip(
+                    selected = visible,
+                    onClick = {
+                        val updated = hiddenTools.value.toMutableSet()
+                        if (visible) updated.add(t.key) else updated.remove(t.key)
+                        onHiddenToolsChange(updated)
+                    },
+                    label = { Text(stringResource(t.nameRes)) }
+                )
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
         Button(onClick = onReset, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.reset_all))
         }
         Spacer(Modifier.height(24.dp))
+    }
+
+    if (showLanguage) {
+        val currentLang = AppLanguage.current(context)
+        AlertDialog(
+            onDismissRequest = { showLanguage = false },
+            title = { Text(stringResource(R.string.app_language)) },
+            confirmButton = {
+                TextButton(onClick = { showLanguage = false }) { Text(stringResource(R.string.ok)) }
+            },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    LanguageOption(
+                        selected = currentLang == null,
+                        label = stringResource(R.string.system_default)
+                    ) { AppLanguage.apply(context, null) }
+                    AppLanguage.LANGUAGES.forEach { (tag, name) ->
+                        LanguageOption(selected = currentLang == tag, label = name) { AppLanguage.apply(context, tag) }
+                    }
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun LanguageOption(selected: Boolean, label: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(4.dp))
+        Text(label)
     }
 }
 

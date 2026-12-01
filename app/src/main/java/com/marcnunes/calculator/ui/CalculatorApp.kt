@@ -54,6 +54,9 @@ fun CalculatorApp(context: Context) {
         )
     }
     val cornerPct = remember { mutableStateOf(prefs.getInt("corner_pct", 50)) }
+    val hiddenTools = remember {
+        mutableStateOf(prefs.getStringSet("hidden_tools", emptySet())?.toSet() ?: emptySet<String>())
+    }
     LaunchedEffect(Unit) { LauncherIconManager.sync(context, prefs) }
     val systemDark = isSystemInDarkTheme()
     val darkTheme = when (themeMode.value) {
@@ -73,6 +76,11 @@ fun CalculatorApp(context: Context) {
         LauncherIconManager.applyHue(context, prefs, value)
     }
 
+    fun applyHiddenTools(value: Set<String>) {
+        hiddenTools.value = value
+        prefs.edit().putStringSet("hidden_tools", value).apply()
+    }
+
 
     CalculatorTheme(hue = hue.value, darkTheme = darkTheme) {
         Surface(modifier = Modifier.fillMaxSize()) {
@@ -80,22 +88,25 @@ fun CalculatorApp(context: Context) {
                 Box(Modifier.weight(1f)) {
                     when (tab.value) {
                         Tab.CALCULATOR -> CalculatorScreen(context = context, cornerPct = cornerPct.value)
-                        Tab.CONVERTER -> ConverterScreen(context = context)
+                        Tab.CONVERTER -> ConverterScreen(context = context, hiddenTools = hiddenTools.value)
                         Tab.SETTINGS -> SettingsScreen(
                             context = context,
                             themeMode = themeMode,
                             hue = hue,
                             cornerPct = cornerPct,
+                            hiddenTools = hiddenTools,
                             onReset = {
                                 applyThemeMode(ThemeMode.AUTO)
                                 applyHue(PaletteEngine.DEFAULT_HUE)
                                 LauncherIconManager.reset(context, prefs)
                                 cornerPct.value = 50
                                 prefs.edit().putInt("corner_pct", 50).apply()
+                                applyHiddenTools(emptySet())
                             },
                             onThemeModeChange = { applyThemeMode(it) },
                             onHueChange = { applyHue(it) },
-                            onCornerChange = { p -> cornerPct.value = p; prefs.edit().putInt("corner_pct", p).apply() }
+                            onCornerChange = { p -> cornerPct.value = p; prefs.edit().putInt("corner_pct", p).apply() },
+                            onHiddenToolsChange = { applyHiddenTools(it) }
                         )
                     }
                 }
