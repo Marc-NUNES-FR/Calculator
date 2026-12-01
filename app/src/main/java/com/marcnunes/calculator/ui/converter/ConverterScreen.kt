@@ -118,7 +118,8 @@ object Categories {
 
 
 @Composable
-fun ConverterScreen(context: Context) {
+fun ConverterScreen(context: Context, hiddenTools: Set<String> = emptySet()) {
+    val tools = remember(hiddenTools) { Categories.tools.filter { it.key !in hiddenTools } }
     var tool by remember { mutableStateOf<ToolDef?>(null) }
     tool?.let { t ->
         Column(Modifier.fillMaxSize()) {
@@ -140,8 +141,8 @@ fun ConverterScreen(context: Context) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(Categories.tools.size) { i ->
-                val t = Categories.tools[i]
+            items(tools.size) { i ->
+                val t = tools[i]
                 ElevatedCard(onClick = { tool = t }, modifier = Modifier.height(80.dp)) {
                     Column(
                         Modifier.fillMaxSize().padding(4.dp),
